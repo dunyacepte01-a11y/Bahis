@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StatEdge v4 — Tam Analiz Sistemi</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#03070b;--s1:#080f16;--s2:#0c1520;--s3:#111d2a;
+  --border:#192434;--border2:#1e2f42;
+  --g:#00e5a0;--g2:#00b87a;
+  --blue:#3d8bff;--orange:#ff7043;
+  --warn:#ffb300;--danger:#f44336;--purple:#ab47bc;
+  --text:#dce8f2;--muted:#4a6070;--muted2:#7a9ab0;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,229,160,0.01) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,160,0.01) 1px,transparent 1px);background-size:52px 52px;pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 50% at 15% 10%,rgba(0,229,160,0.035) 0%,transparent 55%),radial-gradient(ellipse 60% 40% at 85% 85%,rgba(61,139,255,0.03) 0%,transparent 55%);pointer-events:none;z-index:0}
+
+/* HEADER */
+header{position:sticky;top:0;z-index:200;background:rgba(3,7,11,0.93);backdrop-filter:blur(28px);border-bottom:1px solid var(--border);padding:0 1.5rem;height:58px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:4px;display:flex;align-items:center}
+.logo-s{color:var(--g)}.logo-e{color:var(--text)}
+.logo-v{font-family:'JetBrains Mono',monospace;font-size:0.55rem;color:var(--muted2);margin-left:5px;margin-top:8px}
+.hbadges{display:flex;gap:6px}
+.hb{font-family:'JetBrains Mono',monospace;font-size:0.55rem;letter-spacing:2px;padding:3px 8px;border-radius:2px}
+.hb-g{background:rgba(0,229,160,0.1);color:var(--g);border:1px solid rgba(0,229,160,0.2)}
+.hb-b{background:rgba(61,139,255,0.1);color:var(--blue);border:1px solid rgba(61,139,255,0.2)}
+.hb-o{background:rgba(255,112,67,0.1);color:var(--orange);border:1px solid rgba(255,112,67,0.2)}
+
+main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:1.5rem}
+
+/* HERO */
+.hero{text-align:center;padding:2rem 0 1.5rem}
+.hero-tag{font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:var(--g);letter-spacing:4px;margin-bottom:.8rem;opacity:.8}
+.hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,6vw,4.8rem);letter-spacing:5px;line-height:.9;background:linear-gradient(150deg,var(--text) 30%,var(--g) 75%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{color:var(--muted2);margin-top:.8rem;font-size:.82rem;line-height:1.6}
+
+/* FEATURE PILLS */
+.features{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:1rem 0 1.5rem}
+.feat{font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:1px;padding:4px 10px;border-radius:20px;border:1px solid var(--border2);color:var(--muted2)}
+
+/* INPUT SECTION */
+.input-card{background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:1.8rem;margin-bottom:1.5rem;position:relative;overflow:hidden}
+.input-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--g),var(--blue),var(--orange),transparent)}
+.sec-label{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--g);letter-spacing:3px;margin-bottom:1rem}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-bottom:1.2rem}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.8rem;margin-bottom:1.2rem}
+.vs-row{display:grid;grid-template-columns:1fr 44px 1fr;gap:.8rem;align-items:end;margin-bottom:1.2rem}
+.vs{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--muted);text-align:center;padding-bottom:.65rem}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg label{font-size:.68rem;color:var(--muted2);letter-spacing:.5px}
+input[type=text],textarea,select{background:var(--s2);border:1px solid var(--border2);color:var(--text);padding:.65rem .9rem;border-radius:4px;font-family:'Outfit',sans-serif;font-size:.88rem;width:100%;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus,select:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(0,229,160,.06)}
+textarea{resize:vertical}
+select option{background:var(--s2)}
+
+/* IMAGE UPLOAD */
+.img-section{margin-bottom:1.2rem}
+.img-actions{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.6rem}
+.img-btn{background:var(--s2);border:1px solid var(--border2);color:var(--muted2);padding:.65rem;border-radius:4px;font-family:'Bebas Neue',sans-serif;font-size:.75rem;letter-spacing:2px;cursor:pointer;transition:all .2s;width:100%;display:flex;align-items:center;justify-content:center;gap:.4rem}
+.img-btn:hover{border-color:var(--g);color:var(--g);background:rgba(0,229,160,.04)}
+.img-preview{display:none;position:relative;margin-bottom:.6rem}
+.img-preview img{width:100%;max-height:250px;object-fit:contain;border-radius:4px;border:1px solid var(--border2)}
+.img-remove{position:absolute;top:6px;right:6px;background:rgba(244,67,54,.85);color:#fff;border:none;border-radius:50%;width:26px;height:26px;cursor:pointer;font-size:.8rem;display:flex;align-items:center;justify-content:center}
+input[type=file]{position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0}
+
+/* ODDS BLOCK */
+.odds-block{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.8rem;background:rgba(0,229,160,.025);border:1px solid rgba(0,229,160,.1);border-radius:4px;padding:1rem;margin-bottom:1.2rem}
+.odds-block .fg label{color:var(--g);font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:2px}
+
+/* ANALYZE BTN */
+.analyze-btn{width:100%;padding:.9rem;background:var(--g);color:#000;border:none;border-radius:4px;font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:4px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:.5rem}
+.analyze-btn:hover:not(:disabled){background:#00ffb3;transform:translateY(-1px);box-shadow:0 12px 40px rgba(0,229,160,.2)}
+.analyze-btn:disabled{background:var(--border);color:var(--muted);cursor:not-allowed;transform:none;box-shadow:none}
+
+/* PROGRESS */
+.progress{display:none;padding:1.5rem 0}
+.progress.active{display:block}
+.steps{display:flex;flex-direction:column;gap:.5rem}
+.step{display:flex;align-items:center;gap:.8rem;background:var(--s1);border:1px solid var(--border);border-radius:4px;padding:.7rem 1rem;font-family:'JetBrains Mono',monospace;font-size:.68rem;transition:all .3s}
+.step.active{border-color:rgba(0,229,160,.4);background:rgba(0,229,160,.04);color:var(--g)}
+.step.done{opacity:.5}
+.step.wait{opacity:.25}
+.step-icon{width:20px;text-align:center}
+.spin{width:13px;height:13px;border:1.5px solid var(--border2);border-top-color:var(--g);border-radius:50%;animation:spin .7s linear infinite;margin-left:auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* RESULTS */
+.results{display:none}
+.results.active{display:block;animation:fadeUp .5s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* TABS */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:1.5rem;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:.65rem 1.2rem;font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:2px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;background:none;border-top:none;border-left:none;border-right:none}
+.tab:hover{color:var(--muted2)}
+.tab.on{color:var(--g);border-bottom-color:var(--g)}
+.tab.sp{color:var(--orange)}
+.tab.sp.on{border-bottom-color:var(--orange)}
+.panel{display:none}.panel.on{display:block}
+
+/* CARDS */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:6px;padding:1.4rem;margin-bottom:1.2rem}
+.card-label{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--muted);letter-spacing:3px;margin-bottom:1rem}
+.card.accent-g::before{content:'';display:block;height:2px;background:linear-gradient(90deg,var(--g),transparent);margin:-1.4rem -1.4rem 1.2rem}
+.card.accent-b::before{content:'';display:block;height:2px;background:linear-gradient(90deg,var(--blue),var(--g),transparent);margin:-1.4rem -1.4rem 1.2rem}
+.card.accent-o::before{content:'';display:block;height:2px;background:linear-gradient(90deg,var(--orange),transparent);margin:-1.4rem -1.4rem 1.2rem}
+
+/* MATCH HEADER */
+.match-header{display:flex;align-items:center;justify-content:space-between;padding-bottom:1rem;border-bottom:1px solid var(--border);margin-bottom:1.4rem}
+.match-title{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:3px;color:var(--g)}
+.match-meta{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--muted);text-align:right;line-height:1.7}
+
+/* LIVE DATA */
+.team-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.team-card{background:var(--s2);border:1px solid var(--border2);border-radius:4px;padding:1rem}
+.team-name{font-size:.95rem;font-weight:600;margin-bottom:.6rem}
+.team-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.4rem;margin-bottom:.7rem}
+.ts{text-align:center}
+.ts-v{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:1px}
+.ts-v.g{color:var(--g)}.ts-v.w{color:var(--warn)}.ts-v.d{color:var(--danger)}
+.ts-l{font-size:.58rem;color:var(--muted);letter-spacing:1px}
+.form-dots{display:flex;gap:3px;flex-wrap:wrap}
+.fd{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.55rem;font-weight:700}
+.fd.W{background:rgba(0,229,160,.2);color:var(--g);border:1px solid rgba(0,229,160,.4)}
+.fd.D{background:rgba(255,179,0,.15);color:var(--warn);border:1px solid rgba(255,179,0,.3)}
+.fd.L{background:rgba(244,67,54,.15);color:var(--danger);border:1px solid rgba(244,67,54,.3)}
+.team-extra{font-size:.72rem;color:var(--muted2);margin-top:.6rem;line-height:1.5}
+
+/* PROBABILITY */
+.prob-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+.prob-item{text-align:center}
+.prob-lbl{font-size:.65rem;color:var(--muted2);margin-bottom:.4rem}
+.prob-val{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:2px;line-height:1;margin-bottom:.4rem}
+.prob-val.H{color:var(--g)}.prob-val.X{color:var(--warn)}.prob-val.A{color:var(--orange)}
+.bar-t{height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.bar-f{height:100%;border-radius:2px;transition:width 1.2s ease}
+.bar-f.H{background:var(--g)}.bar-f.X{background:var(--warn)}.bar-f.A{background:var(--orange)}
+
+/* PSYCHOLOGY BARS */
+.psych-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.psych-item{background:var(--s2);border:1px solid var(--border2);border-radius:4px;padding:.9rem}
+.psych-name{font-size:.8rem;font-weight:600;margin-bottom:.7rem}
+.psych-row{margin-bottom:.5rem}
+.psych-row-label{display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted2);margin-bottom:.25rem}
+.psych-bar-t{height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.psych-bar-f{height:100%;border-radius:2px;transition:width 1s ease}
+.psych-score{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:2px;margin-top:.5rem}
+.psych-score.high{color:var(--g)}.psych-score.mid{color:var(--warn)}.psych-score.low{color:var(--danger)}
+
+/* SCORE CARDS */
+.score-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
+.sc{background:var(--s2);border:1px solid var(--border2);border-radius:4px;padding:.9rem;text-align:center;position:relative}
+.sc.top{border-color:rgba(0,229,160,.5)}
+.sc.top::after{content:"#1";position:absolute;top:5px;right:7px;font-family:'JetBrains Mono',monospace;font-size:.5rem;color:var(--g)}
+.sc-score{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:3px;line-height:1}
+.sc-pct{font-family:'JetBrains Mono',monospace;font-size:.72rem;margin-top:.25rem}
+.sc-pct.hi{color:var(--g)}.sc-pct.mi{color:var(--warn)}.sc-pct.lo{color:var(--muted2)}
+.sc-bar-t{height:2px;background:var(--border);border-radius:1px;margin-top:.4rem;overflow:hidden}
+.sc-bar-f{height:100%;background:var(--g);border-radius:1px;transition:width 1s ease}
+
+/* GOAL DIST */
+.gd-row{display:flex;align-items:center;gap:.8rem;margin-bottom:.5rem}
+.gd-lbl{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--muted2);width:55px;flex-shrink:0}
+.gd-track{flex:1;height:22px;background:var(--s2);border-radius:3px;overflow:hidden;position:relative}
+.gd-fill{height:100%;border-radius:3px;display:flex;align-items:center;padding-left:6px;transition:width 1.2s ease}
+.gd-fill-txt{font-family:'JetBrains Mono',monospace;font-size:.58rem;font-weight:600;white-space:nowrap}
+.gd-pct{font-family:'JetBrains Mono',monospace;font-size:.65rem;width:42px;text-align:right;flex-shrink:0}
+
+/* IY/MS GRID */
+.iysm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.iysm-item{background:var(--s2);border:1px solid var(--border2);border-radius:4px;padding:.7rem;text-align:center}
+.iysm-item.best{border-color:rgba(0,229,160,.5);background:rgba(0,229,160,.04)}
+.iysm-code{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:2px;color:var(--text)}
+.iysm-pct{font-family:'JetBrains Mono',monospace;font-size:.75rem;margin-top:.2rem}
+.iysm-pct.hi{color:var(--g)}.iysm-pct.mi{color:var(--warn)}.iysm-pct.lo{color:var(--muted)}
+
+/* HIDDEN ODDS */
+.oc-row{background:var(--s1);border:1px solid var(--border);border-radius:5px;padding:1rem 1.2rem;display:grid;grid-template-columns:160px 1fr 1fr 1fr 120px;gap:.8rem;align-items:center;margin-bottom:.6rem}
+.oc-head{background:transparent;border-color:transparent;padding:.2rem 1.2rem}
+.oc-hl{font-family:'JetBrains Mono',monospace;font-size:.55rem;color:var(--muted);letter-spacing:2px}
+.oc-name{font-weight:600;font-size:.85rem}
+.oc-num{font-family:'JetBrains Mono',monospace;font-size:.88rem}
+.oc-fair{color:var(--g);font-weight:600}
+.oc-kasa{color:var(--muted2)}
+.oc-edge{font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:700}
+.oc-edge.pos{color:var(--g)}.oc-edge.neg{color:var(--danger)}.oc-edge.neu{color:var(--warn)}
+.oc-tag{font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.25rem .6rem;border-radius:2px;text-align:center}
+.oc-tag.cakal{background:rgba(244,67,54,.12);color:var(--danger);border:1px solid rgba(244,67,54,.3)}
+.oc-tag.value{background:rgba(0,229,160,.1);color:var(--g);border:1px solid rgba(0,229,160,.3)}
+.oc-tag.fair{background:rgba(255,179,0,.1);color:var(--warn);border:1px solid rgba(255,179,0,.3)}
+
+.margin-card{background:var(--s1);border:1px solid rgba(244,67,54,.3);border-radius:5px;padding:1rem 1.4rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.mc-left{}
+.mc-title{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted);letter-spacing:3px}
+.mc-sub{font-size:.75rem;color:var(--muted2);margin-top:.2rem}
+.mc-val{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:2px}
+.mc-val.high{color:var(--danger)}.mc-val.mid{color:var(--warn)}.mc-val.ok{color:var(--g)}
+
+/* SIM BOX */
+.sim-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+.sim-item{background:var(--s2);border:1px solid var(--border);border-radius:4px;padding:.9rem}
+.sim-name{font-size:.75rem;font-weight:600;margin-bottom:.5rem}
+.sim-row{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted2);margin-bottom:.25rem}
+.sim-row span:last-child{font-family:'JetBrains Mono',monospace}
+.sim-final{border-top:1px solid var(--border);padding-top:.35rem;margin-top:.35rem;font-weight:600;color:var(--text)}
+.sim-final .loss{color:var(--danger)}.sim-final .gain{color:var(--g)}
+
+/* SIKE CARD */
+.sike-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+.sike-item{background:var(--s2);border:1px solid var(--border2);border-radius:4px;padding:.9rem;text-align:center}
+.sike-label{font-size:.65rem;color:var(--muted2);margin-bottom:.4rem;letter-spacing:.5px}
+.sike-val{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:2px}
+.sike-val.clean{color:var(--g)}.sike-val.risk{color:var(--warn)}.sike-val.high{color:var(--danger)}
+
+/* TOP PICK */
+.top-pick{background:rgba(0,229,160,.05);border:1px solid rgba(0,229,160,.35);border-radius:6px;padding:1.2rem 1.5rem;margin-bottom:1.2rem;display:flex;align-items:center;gap:1rem}
+.tp-icon{font-size:1.8rem}
+.tp-lbl{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--muted);letter-spacing:3px;margin-bottom:.3rem}
+.tp-text{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:2px;color:var(--g);line-height:1.1}
+.tp-sub{font-size:.72rem;color:var(--muted2);margin-top:.3rem;line-height:1.5}
+
+/* VERDICT */
+.verdict{border:1px solid var(--border);border-radius:6px;padding:1.4rem;margin-bottom:1.2rem}
+.verdict.pos{border-color:rgba(0,229,160,.4);background:rgba(0,229,160,.03)}
+.verdict.neu{border-color:rgba(255,179,0,.4);background:rgba(255,179,0,.03)}
+.verdict.neg{border-color:rgba(244,67,54,.4);background:rgba(244,67,54,.03)}
+.v-lbl{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--muted);letter-spacing:3px;margin-bottom:.4rem}
+.v-text{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:3px;line-height:1}
+.v-text.pos{color:var(--g)}.v-text.neu{color:var(--warn)}.v-text.neg{color:var(--danger)}
+.v-sub{font-size:.8rem;color:var(--muted2);margin-top:.5rem;line-height:1.6}
+
+/* AI CARD */
+.ai-card{background:var(--s1);border:1px solid var(--border);border-radius:6px;padding:1.4rem;margin-bottom:1.2rem;position:relative;overflow:hidden}
+.ai-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--blue),var(--g),transparent)}
+.ai-head{display:flex;align-items:center;gap:.7rem;margin-bottom:1rem}
+.ai-orb{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,rgba(61,139,255,.2),rgba(0,229,160,.2));border:1px solid rgba(61,139,255,.35);display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0}
+.ai-t{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--blue);letter-spacing:3px}
+.ai-s{font-size:.65rem;color:var(--muted)}
+.ai-body{font-size:.84rem;line-height:1.85;color:#bdd0de}
+.ai-body p{margin-bottom:.8rem}.ai-body p:last-child{margin-bottom:0}
+.ai-body strong{color:var(--text)}
+
+/* WARN BOX */
+.warn-box{background:rgba(244,67,54,.045);border:1px solid rgba(244,67,54,.15);border-radius:4px;padding:.9rem 1.1rem;font-size:.72rem;color:var(--muted2);line-height:1.6;margin-bottom:1.2rem}
+.warn-box strong{color:var(--danger)}
+
+/* VALUE ALERT */
+.value-alert{background:rgba(0,229,160,.06);border:1px solid rgba(0,229,160,.3);border-radius:6px;padding:1rem 1.3rem;margin-bottom:1.2rem}
+.va-title{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--g);letter-spacing:3px;margin-bottom:.6rem}
+.va-items{display:flex;flex-direction:column;gap:.4rem}
+.va-item{display:flex;align-items:center;justify-content:space-between;font-size:.8rem}
+.va-name{color:var(--text);font-weight:500}
+.va-score{font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:700}
+.va-score.great{color:var(--g)}.va-score.good{color:var(--warn)}.va-score.poor{color:var(--muted)}
+
+/* PERF TRACKER */
+.perf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin-bottom:1rem}
+.perf-item{background:var(--s2);border:1px solid var(--border2);border-radius:4px;padding:.9rem;text-align:center}
+.perf-val{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:2px}
+.perf-val.g{color:var(--g)}.perf-val.d{color:var(--danger)}.perf-val.w{color:var(--warn)}.perf-val.b{color:var(--blue)}
+.perf-lbl{font-size:.62rem;color:var(--muted);letter-spacing:.5px;margin-top:.2rem}
+
+/* DISCLAIMER */
+.disclaimer{background:rgba(244,67,54,.04);border:1px solid rgba(244,67,54,.12);border-radius:4px;padding:.9rem 1.1rem;font-size:.7rem;color:var(--muted2);line-height:1.6;margin-bottom:1.5rem}
+.disclaimer strong{color:var(--danger)}
+
+.reset-btn{display:block;width:100%;text-align:center;background:transparent;border:1px solid var(--border2);color:var(--muted2);padding:.65rem;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:2px;cursor:pointer;transition:all .2s;margin-bottom:3rem}
+.reset-btn:hover{border-color:var(--g);color:var(--g)}
+
+/* RESPONSIVE */
+@media(max-width:640px){
+  .vs-row{grid-template-columns:1fr}.vs{display:none}
+  .row2{grid-template-columns:1fr}.row3{grid-template-columns:1fr 1fr}
+  .odds-block{grid-template-columns:1fr}
+  .team-grid{grid-template-columns:1fr}
+  .prob-row{grid-template-columns:1fr;gap:1.2rem}
+  .score-grid{grid-template-columns:1fr 1fr}
+  .iysm-grid{grid-template-columns:1fr 1fr}
+  .oc-row{grid-template-columns:1fr 1fr}
+  .sim-grid{grid-template-columns:1fr}
+  .sike-grid{grid-template-columns:1fr}
+  .perf-grid{grid-template-columns:1fr 1fr}
+  main{padding:1rem}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><span class="logo-s">STAT</span><span class="logo-e">EDGE</span><span class="logo-v">v4.0</span></div>
+  <div class="hbadges">
+    <div class="hb hb-g">CANLI VERİ</div>
+    <div class="hb hb-b">AI ANALİZ</div>
+    <div class="hb hb-o">VALUE BET</div>
+  </div>
+</header>
+
+<main>
+<div class="hero">
+  <div class="hero-tag">// TAM KAPSAMLI ANALİZ SİSTEMİ v4.0</div>
+  <h1>STAT<br>EDGE</h1>
+  <div class="hero-sub">Psikoloji · Teknik Heyet · Şike Filtresi · Kasa Çakallığı · Value Bet · Poisson Skor · IY/MS Dağılımı</div>
+</div>
+
+<div class="features">
+  <div class="feat">📸 GÖRÜNTÜ OKUMA</div>
+  <div class="feat">🧠 PSİKOLOJİ ANALİZİ</div>
+  <div class="feat">🚨 ŞİKE FİLTRESİ</div>
+  <div class="feat">🔓 KASA ÇAKALI TESPİTİ</div>
+  <div class="feat">💰 VALUE BET SKORU</div>
+  <div class="feat">⚽ POİSSON SKOR</div>
+  <div class="feat">📊 IY/MS DAĞILIMI</div>
+  <div class="feat">🌐 WEB SEARCH</div>
+</div>
+
+<!-- INPUT -->
+<div class="input-card">
+  <div class="sec-label">// GÖRÜNTÜ YÜKLEYİN (İsteğe Bağlı)</div>
+  <div class="img-section">
+    <div class="img-preview" id="imgPreview">
+      <img id="previewImg" src="" alt="">
+      <button class="img-remove" onclick="removeImg()">✕</button>
+    </div>
+    <div class="img-actions" id="imgActions">
+      <button class="img-btn" onclick="pickGallery()">🖼️ GALERİDEN SEÇ</button>
+      <button class="img-btn" onclick="pickCamera()">📷 KAMERA</button>
+    </div>
+    <input type="file" id="fileGallery" accept="image/*" onchange="handleImg(event)">
+    <input type="file" id="fileCamera" accept="image/*" capture="environment" onchange="handleImg(event)">
+  </div>
+
+  <div class="sec-label">// MAÇ BİLGİLERİ</div>
+  <div class="vs-row">
+    <div class="fg"><label>EV SAHİBİ TAKIM</label><input type="text" id="home" placeholder="örn. Real Madrid, Galatasaray..."></div>
+    <div class="vs">VS</div>
+    <div class="fg"><label>DEPLASMAN TAKIMI</label><input type="text" id="away" placeholder="örn. Atletico, Fenerbahçe..."></div>
+  </div>
+  <div class="row2" style="margin-bottom:1.2rem">
+    <div class="fg"><label>LİG / TURNUVA</label><input type="text" id="league" placeholder="örn. La Liga, Süper Lig, Champions League..."></div>
+    <div class="fg"><label>MAÇ SAATİ (İsteğe Bağlı)</label><input type="text" id="matchTime" placeholder="örn. 23:00"></div>
+  </div>
+
+  <div class="sec-label">// BAHİS ORANLARI (Kasa Çakallığı Analizi İçin)</div>
+  <div class="odds-block">
+    <div class="fg"><label>EV SAHİBİ KAZANIR (1)</label><input type="text" id="oH" placeholder="örn. 1.85"></div>
+    <div class="fg"><label>BERABERLİK (X)</label><input type="text" id="oD" placeholder="örn. 3.40"></div>
+    <div class="fg"><label>DEPLASMAN KAZANIR (2)</label><input type="text" id="oA" placeholder="örn. 4.20"></div>
+  </div>
+
+  <div class="sec-label">// EK BİLGİ</div>
+  <div class="fg" style="margin-bottom:1.4rem">
+    <label>ÖZEL NOT (sakatlık, motivasyon, hava, hakem, şike şüphesi, son maç yorumu...)</label>
+    <textarea id="extra" rows="3" placeholder="örn. Ev sahibi teknik direktörü kovuldu. Deplasman 3 gün önce Avrupa maçı oynadı. Hakem tartışmalı geçmişe sahip..."></textarea>
+  </div>
+
+  <button class="analyze-btn" id="analyzeBtn" onclick="runAnalysis()">
+    <span>⚡</span><span>TAM ANALİZİ BAŞLAT</span>
+  </button>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress" id="progressDiv">
+  <div class="steps">
+    <div class="step wait" id="p0"><div class="step-icon">🌐</div><span>Web'den güncel veriler çekiliyor...</span></div>
+    <div class="step wait" id="p1"><div class="step-icon">📊</div><span>Puan tablosu, form, istatistikler analiz ediliyor...</span></div>
+    <div class="step wait" id="p2"><div class="step-icon">🧠</div><span>Psikoloji, teknik heyet, sakatlık değerlendiriliyor...</span></div>
+    <div class="step wait" id="p3"><div class="step-icon">🚨</div><span>Şike riski ve kasa çakallığı hesaplanıyor...</span></div>
+    <div class="step wait" id="p4"><div class="step-icon">⚽</div><span>Poisson skor modeli ve IY/MS dağılımı üretiliyor...</span></div>
+    <div class="step wait" id="p5"><div class="step-icon">✅</div><span>Rapor oluşturuluyor...</span></div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="results" id="resultsDiv">
+
+  <div class="match-header">
+    <div class="match-title" id="rTitle">ANALİZ</div>
+    <div class="match-meta" id="rMeta"></div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab on" onclick="showTab('t-analysis',this)">📊 ANALİZ</button>
+    <button class="tab" onclick="showTab('t-psych',this)">🧠 PSİKOLOJİ</button>
+    <button class="tab" onclick="showTab('t-score',this)">⚽ SKOR</button>
+    <button class="tab sp" onclick="showTab('t-hidden',this)">🔓 GİZLİ ORANLAR</button>
+    <button class="tab" onclick="showTab('t-ai',this)">🤖 AI RAPOR</button>
+  </div>
+
+  <!-- TAB: ANALİZ -->
+  <div class="panel on" id="t-analysis">
+    <div class="card accent-g">
+      <div class="card-label">// CANLI VERİ — İNTERNETTEN ÇEKİLDİ</div>
+      <div class="team-grid">
+        <div class="team-card">
+          <div class="team-name" id="hName">—</div>
+          <div class="team-stats">
+            <div class="ts"><div class="ts-v g" id="hW">—</div><div class="ts-l">GALİBİYET</div></div>
+            <div class="ts"><div class="ts-v w" id="hD">—</div><div class="ts-l">BERABERLİK</div></div>
+            <div class="ts"><div class="ts-v d" id="hL">—</div><div class="ts-l">MAĞLUBİYET</div></div>
+          </div>
+          <div class="form-dots" id="hForm"></div>
+          <div class="team-extra" id="hExtra"></div>
+        </div>
+        <div class="team-card">
+          <div class="team-name" id="aName">—</div>
+          <div class="team-stats">
+            <div class="ts"><div class="ts-v g" id="aW">—</div><div class="ts-l">GALİBİYET</div></div>
+            <div class="ts"><div class="ts-v w" id="aD">—</div><div class="ts-l">BERABERLİK</div></div>
+            <div class="ts"><div class="ts-v d" id="aL">—</div><div class="ts-l">MAĞLUBİYET</div></div>
+          </div>
+          <div class="form-dots" id="aForm"></div>
+          <div class="team-extra" id="aExtra"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">// GERÇEK OLASILIKLAR (İstatistik + Psikoloji + Kadro Dahil)</div>
+      <div class="prob-row">
+        <div class="prob-item">
+          <div class="prob-lbl" id="pHL">EV SAHİBİ</div>
+          <div class="prob-val H" id="pHV">—</div>
+          <div class="bar-t"><div class="bar-f H" id="bH" style="width:0%"></div></div>
+        </div>
+        <div class="prob-item">
+          <div class="prob-lbl">BERABERLİK</div>
+          <div class="prob-val X" id="pDV">—</div>
+          <div class="bar-t"><div class="bar-f X" id="bD" style="width:0%"></div></div>
+        </div>
+        <div class="prob-item">
+          <div class="prob-lbl" id="pAL">DEPLASMAN</div>
+          <div class="prob-val A" id="pAV">—</div>
+          <div class="bar-t"><div class="bar-f A" id="bA" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-pick" id="topPickDiv" style="display:none">
+      <div class="tp-icon">🏆</div>
+      <div>
+        <div class="tp-lbl">// EN YÜKSEK VALUE BET</div>
+        <div class="tp-text" id="topPickText">—</div>
+        <div class="tp-sub" id="topPickSub"></div>
+      </div>
+    </div>
+
+    <div class="value-alert" id="valueAlertDiv" style="display:none">
+      <div class="va-title">// VALUE BET SKORU (Gerçek İhtimal ÷ Kasa Implied)</div>
+      <div class="va-items" id="valueItems"></div>
+    </div>
+
+    <div class="verdict" id="verdictDiv">
+      <div class="v-lbl">// GENEL SONUÇ</div>
+      <div class="v-text" id="vText">—</div>
+      <div class="v-sub" id="vSub"></div>
+    </div>
+  </div>
+
+  <!-- TAB: PSİKOLOJİ -->
+  <div class="panel" id="t-psych">
+    <div class="card accent-b">
+      <div class="card-label">// PSİKOLOJİ + TEKNİK HEYET + SIKE RİSKİ ANALİZİ</div>
+      <div class="psych-grid" id="psychGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">// ŞİKE RİSKİ DEĞERLENDİRMESİ</div>
+      <div class="sike-grid" id="sikeGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">// TAKIM KARŞILAŞTIRMA SKORU (100 Üzerinden)</div>
+      <div id="compGrid"></div>
+    </div>
+  </div>
+
+  <!-- TAB: SKOR -->
+  <div class="panel" id="t-score">
+    <div class="card">
+      <div class="card-label">// EN OLASI SKORLAR — POİSSON MODELİ</div>
+      <div class="score-grid" id="scoreGrid"></div>
+    </div>
+    <div class="card">
+      <div class="card-label">// TOPLAM GOL DAĞILIMI</div>
+      <div id="goalDist"></div>
+    </div>
+    <div class="card">
+      <div class="card-label">// IY/MS KOMBİNASYON DAĞILIMI</div>
+      <div class="iysm-grid" id="iysmGrid"></div>
+    </div>
+    <div class="card">
+      <div class="card-label">// İLK YARI TAHMİNİ</div>
+      <div class="prob-row">
+        <div class="prob-item">
+          <div class="prob-lbl" id="hyHL">EV SAHİBİ</div>
+          <div class="prob-val H" id="hyHV">—</div>
+          <div class="bar-t"><div class="bar-f H" id="hyBH" style="width:0%"></div></div>
+        </div>
+        <div class="prob-item">
+          <div class="prob-lbl">BERABERLİK</div>
+          <div class="prob-val X" id="hyDV">—</div>
+          <div class="bar-t"><div class="bar-f X" id="hyBD" style="width:0%"></div></div>
+        </div>
+        <div class="prob-item">
+          <div class="prob-lbl" id="hyAL">DEPLASMAN</div>
+          <div class="prob-val A" id="hyAV">—</div>
+          <div class="bar-t"><div class="bar-f A" id="hyBA" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: GİZLİ ORANLAR -->
+  <div class="panel" id="t-hidden">
+    <div class="warn-box" id="noOddsWarn" style="display:none">
+      ⚠️ Kasa çakallığı analizi için oran bilgilerini arama formuna girin.
+    </div>
+    <div id="oddsContent">
+      <div id="ocRows"></div>
+      <div class="margin-card">
+        <div class="mc-left">
+          <div class="mc-title">TOPLAM KASA MARJI</div>
+          <div class="mc-sub">Oynadığın her 100₺'den kasanın garantili payı</div>
+        </div>
+        <div class="mc-val" id="mcVal">—</div>
+      </div>
+      <div class="card">
+        <div class="card-label">// 100₺ SİMÜLASYONU — ADİL ORAN vs KASA</div>
+        <div class="sim-grid" id="simGrid"></div>
+      </div>
+      <div class="card">
+        <div class="card-label">// KASANIN GİZLEDİĞİ GERÇEKLER</div>
+        <div class="ai-body" id="hiddenInsight"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: AI RAPOR -->
+  <div class="panel" id="t-ai">
+    <div class="ai-card">
+      <div class="ai-head">
+        <div class="ai-orb">🤖</div>
+        <div>
+          <div class="ai-t">AI DERİN ANALİZ — WEB SEARCH + CLAUDE</div>
+          <div class="ai-s">Gerçek zamanlı veri · Psikoloji · Teknik Heyet · İstatistik</div>
+        </div>
+      </div>
+      <div class="ai-body" id="aiBody"></div>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    <strong>⚠ UYARI:</strong> Bu sistem tamamen istatistiksel analiz ve eğitim amaçlıdır. Bahis oynamayı teşvik etmez. Hiçbir analiz %100 doğruluk garanti edemez. Bahis şirketleri matematiksel marjla uzun vadede her zaman kazanır. Sorumlu davranın.
+  </div>
+
+  <button class="reset-btn" onclick="resetAll()">← YENİ ANALİZ</button>
+</div>
+</main>
+
+<script>
+// ==================== STATE ====================
+let imgB64 = null;
+const perfStats = { total:0, win:0, lose:0, pending:0 };
+
+// ==================== IMAGE ====================
+function pickGallery(){ document.getElementById('fileGallery').click() }
+function pickCamera(){ document.getElementById('fileCamera').click() }
+function handleImg(e){
+  const f = e.target.files[0]; if(!f) return;
+  if(f.size > 5*1024*1024){ alert('Max 5MB'); return; }
+  const r = new FileReader();
+  r.onload = ev => {
+    imgB64 = ev.target.result.split(',')[1];
+    document.getElementById('previewImg').src = ev.target.result;
+    document.getElementById('imgPreview').style.display = 'block';
+    document.getElementById('imgActions').style.display = 'none';
+  };
+  r.readAsDataURL(f);
+}
+function removeImg(){
+  imgB64 = null;
+  document.getElementById('imgPreview').style.display = 'none';
+  document.getElementById('imgActions').style.display = 'grid';
+  document.getElementById('fileGallery').value = '';
+  document.getElementById('fileCamera').value = '';
+}
+
+// ==================== TABS ====================
+function showTab(id, btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  btn.classList.add('on');
+}
+
+// ==================== PROGRESS ====================
+function setStep(i, state){
+  const el = document.getElementById('p'+i);
+  el.className = 'step ' + state;
+  const sp = el.querySelector('.spin');
+  if(state==='active'){ if(!sp){const s=document.createElement('div');s.className='spin';el.appendChild(s);} }
+  else{ if(sp) sp.remove(); if(state==='done') el.querySelector('.step-icon').textContent='✓'; }
+}
+const delay = ms => new Promise(r=>setTimeout(r,ms));
+
+// ==================== POISSON ====================
+function poisson(l,k){ let p=-l+k*Math.log(l); for(let i=1;i<=k;i++) p-=Math.log(i); return Math.exp(p); }
+
+function calcScores(hXG, aXG){
+  const res=[];
+  for(let h=0;h<=6;h++) for(let a=0;a<=6;a++){
+    const p=poisson(hXG,h)*poisson(aXG,a)*100;
+    if(p>0.3) res.push({h,a,p});
+  }
+  return res.sort((a,b)=>b.p-a.p);
+}
+
+function calcGoalDist(hXG,aXG){
+  const c=hXG+aXG; const d=[];
+  for(let g=0;g<=7;g++){ const p=poisson(c,g)*100; d.push({g,p}); if(d.reduce((s,x)=>s+x.p,0)>97) break; }
+  const final=d.slice(0,4);
+  const rest=d.slice(4).reduce((s,x)=>s+x.p,0);
+  if(rest>0.5) final.push({g:'4+',p:rest});
+  return final;
+}
+
+function calcHY(hXG,aXG){
+  const hh=hXG*.42, ah=aXG*.42;
+  let H=0,X=0,A=0;
+  for(let h=0;h<=5;h++) for(let a=0;a<=5;a++){
+    const p=poisson(hh,h)*poisson(ah,a);
+    if(h>a) H+=p; else if(h===a) X+=p; else A+=p;
+  }
+  const t=H+X+A;
+  return {H:H/t*100,X:X/t*100,A:A/t*100};
+}
+
+function calcIYMS(d, scores){
+  const hP=d.home_win_prob/100, dP=d.draw_prob/100, aP=d.away_win_prob/100;
+  const hy=calcHY(Math.max(.3,(d.home.goals_for||40)/(d.home.played||30)), Math.max(.3,(d.away.goals_for||36)/(d.away.played||30)));
+  const H=hy.H/100, X=hy.X/100, A=hy.A/100;
+  return [
+    {code:'1/1', p:H*hP*100*1.8, lbl:'Ev önde kalır'},
+    {code:'X/1', p:X*hP*100*1.6, lbl:'İY bera/MS ev'},
+    {code:'2/2', p:A*aP*100*1.8, lbl:'Dep önde kalır'},
+    {code:'X/X', p:X*dP*100*1.5, lbl:'Beraberlik'},
+    {code:'2/1', p:A*hP*100*1.4, lbl:'İY dep/MS ev'},
+    {code:'X/2', p:X*aP*100*1.4, lbl:'İY bera/MS dep'},
+    {code:'1/X', p:H*dP*100*1.3, lbl:'İY ev/MS bera'},
+    {code:'1/2', p:H*aP*100*1.2, lbl:'İY ev/MS dep'},
+    {code:'2/X', p:A*dP*100*1.2, lbl:'İY dep/MS bera'},
+  ].sort((a,b)=>b.p-a.p);
+}
+
+// ==================== RENDER FUNCTIONS ====================
+function renderTeam(pfx, t){
+  document.getElementById(pfx+'Name').textContent=t.name||'—';
+  document.getElementById(pfx+'W').textContent=t.wins??'—';
+  document.getElementById(pfx+'D').textContent=t.draws??'—';
+  document.getElementById(pfx+'L').textContent=t.losses??'—';
+  const fd=document.getElementById(pfx+'Form');
+  fd.innerHTML=(t.form||[]).slice(0,5).map(r=>`<div class="fd ${r}">${r}</div>`).join('');
+  const info=[];
+          if(t.rank) info.push('📍 ' + t.rank + '. sıra · ' + (t.points ?? '?') + ' puan');
+  if(t.goals_for!=null) info.push(`⚽ ${t.goals_for} attı / ${t.goals_against} yedi`);
+  if(t.notes) info.push(`ℹ️ ${t.notes}`);
+  document.getElementById(pfx+'Extra').innerHTML=info.join('<br>');
+}
+
+function renderProb(d){
+  const hP=d.home_win_prob||45, dP=d.draw_prob||27, aP=d.away_win_prob||28;
+  document.getElementById('pHL').textContent=d.home.name+' KAZANIR';
+  document.getElementById('pAL').textContent=d.away.name+' KAZANIR';
+  document.getElementById('pHV').textContent='%'+hP.toFixed(1);
+  document.getElementById('pDV').textContent='%'+dP.toFixed(1);
+  document.getElementById('pAV').textContent='%'+aP.toFixed(1);
+  setTimeout(()=>{
+    document.getElementById('bH').style.width=hP+'%';
+    document.getElementById('bD').style.width=dP+'%';
+    document.getElementById('bA').style.width=aP+'%';
+  },150);
+}
+
+function renderPsych(d){
+  const pg=document.getElementById('psychGrid');
+  const teams=[
+    {key:'home', name:d.home.name, psych:d.home_psych||{}, score:d.home_psych_score||5},
+    {key:'away', name:d.away.name, psych:d.away_psych||{}, score:d.away_psych_score||5}
+  ];
+  pg.innerHTML=teams.map(t=>{
+    const cls=t.score>=7?'high':t.score>=5?'mid':'low';
+    const factors=Object.entries(t.psych).slice(0,5);
+    return `<div class="psych-item">
+      <div class="psych-name">${t.name}</div>
+      ${factors.map(([k,v])=>`<div class="psych-row">
+        <div class="psych-row-label"><span>${k}</span><span>${v}/10</span></div>
+        <div class="psych-bar-t"><div class="psych-bar-f" style="width:${v*10}%;background:${v>=7?'var(--g)':v>=5?'var(--warn)':'var(--danger)'}"></div></div>
+      </div>`).join('')}
+      <div class="psych-score ${cls}">${t.score}/10</div>
+    </div>`;
+  }).join('');
+
+  // Sike
+  const sg=document.getElementById('sikeGrid');
+  const sr=d.sike_risk||{};
+  sg.innerHTML=`
+    <div class="sike-item"><div class="sike-label">LİG GÜVENİLİRLİĞİ</div><div class="sike-val ${sr.lig_risk==='LOW'?'clean':sr.lig_risk==='HIGH'?'high':'risk'}">${sr.lig_label||'—'}</div></div>
+    <div class="sike-item"><div class="sike-label">MOTİVASYON ÇAKIŞMASI</div><div class="sike-val ${sr.motivation_conflict?'risk':'clean'}">${sr.motivation_conflict?'VAR':'YOK'}</div></div>
+    <div class="sike-item"><div class="sike-label">BAHİS ANOMALİSİ</div><div class="sike-val ${sr.betting_anomaly?'high':'clean'}">${sr.betting_anomaly?'ŞÜPHELİ':'NORMAL'}</div></div>
+    <div class="sike-item"><div class="sike-label">HAKEM GEÇMİŞİ</div><div class="sike-val ${sr.referee_risk?'risk':'clean'}">${sr.referee_label||'BİLİNMİYOR'}</div></div>
+    <div class="sike-item"><div class="sike-label">ŞİKE RİSKİ</div><div class="sike-val ${sr.overall==='LOW'?'clean':sr.overall==='HIGH'?'high':'risk'}">${sr.risk_pct||'?'}%</div></div>
+    <div class="sike-item"><div class="sike-label">VERİ KALİTESİ</div><div class="sike-val ${d.data_quality==='high'?'clean':d.data_quality==='medium'?'risk':'high'}">${d.data_quality==='high'?'YÜKSEK':d.data_quality==='medium'?'ORTA':'DÜŞÜK'}</div></div>`;
+
+  // Comparison
+  const cg=document.getElementById('compGrid');
+  const factors=d.comparison_factors||[];
+  cg.innerHTML=factors.map(f=>`<div style="margin-bottom:.8rem">
+    <div style="display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted2);margin-bottom:.3rem">
+      <span>${f.label}</span>
+      <span style="font-family:'JetBrains Mono',monospace">${f.home}/${f.away} (Ev/Dep)</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 8px 1fr;gap:4px;align-items:center">
+      <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden"><div style="height:100%;width:${f.home}%;background:var(--g);border-radius:3px;transition:width 1s ease"></div></div>
+      <div style="text-align:center;font-size:.55rem;color:var(--muted)">VS</div>
+      <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden"><div style="height:100%;width:${f.away}%;background:var(--orange);border-radius:3px;transition:width 1s ease"></div></div>
+    </div>
+  </div>`).join('');
+}
+
+function renderScore(d){
+  const hXG=Math.max(.3,(d.home.goals_for||40)/(d.home.played||30));
+  const aXG=Math.max(.3,(d.away.goals_for||36)/(d.away.played||30));
+  const scores=calcScores(hXG,aXG);
+  const top6=scores.slice(0,6);
+  const maxP=top6[0].p;
+
+  const sg=document.getElementById('scoreGrid');
+  sg.innerHTML=top6.map((s,i)=>{
+    const cls=s.p>10?'hi':s.p>6?'mi':'lo';
+    const bw=(s.p/maxP*100).toFixed(0);
+    return `<div class="sc${i===0?' top':''}">
+      <div class="sc-score">${s.h} — ${s.a}</div>
+      <div class="sc-pct ${cls}">%${s.p.toFixed(1)}</div>
+      <div class="sc-bar-t"><div class="sc-bar-f" style="width:0%" data-w="${bw}"></div></div>
+    </div>`;
+  }).join('');
+  setTimeout(()=>document.querySelectorAll('.sc-bar-f').forEach(e=>e.style.width=e.dataset.w+'%'),200);
+
+  // Goal dist
+  const dist=calcGoalDist(hXG,aXG);
+  const maxD=Math.max(...dist.map(x=>x.p));
+  const colors=['#3d8bff','#00e5a0','#ffb300','#ff7043','#f44336'];
+  const gd=document.getElementById('goalDist');
+  gd.innerHTML=dist.map((g,i)=>{
+    const w=(g.p/maxD*100).toFixed(0);
+    const dark=i<2;
+    return `<div class="gd-row">
+      <div class="gd-lbl">${g.g} GOL</div>
+      <div class="gd-track"><div class="gd-fill" style="width:0%;background:${colors[i]||'#666'}" data-w="${w}">
+        <span class="gd-fill-txt" style="color:${dark?'#000':'#fff'}">${typeof g.g==='number'&&g.g<=1?'DÜŞÜK':'ORTA'}</span>
+      </div></div>
+      <div class="gd-pct" style="color:${colors[i]||'#666'}">%${g.p.toFixed(1)}</div>
+    </div>`;
+  }).join('');
+  setTimeout(()=>document.querySelectorAll('.gd-fill').forEach(e=>e.style.width=e.dataset.w+'%'),250);
+
+  // IY/MS
+  const iysm=calcIYMS(d,scores);
+  const ig=document.getElementById('iysmGrid');
+  ig.innerHTML=iysm.slice(0,9).map((item,i)=>{
+    const cls=item.p>15?'hi':item.p>8?'mi':'lo';
+    return `<div class="iysm-item${i===0?' best':''}">
+      <div class="iysm-code">${item.code}</div>
+      <div style="font-size:.65rem;color:var(--muted2);margin:.2rem 0">${item.lbl}</div>
+      <div class="iysm-pct ${cls}">%${Math.min(item.p,35).toFixed(1)}</div>
+    </div>`;
+  }).join('');
+
+  // Half time
+  const hy=calcHY(hXG,aXG);
+  document.getElementById('hyHL').textContent=d.home.name+' ÖNDE';
+  document.getElementById('hyAL').textContent=d.away.name+' ÖNDE';
+  document.getElementById('hyHV').textContent='%'+hy.H.toFixed(1);
+  document.getElementById('hyDV').textContent='%'+hy.X.toFixed(1);
+  document.getElementById('hyAV').textContent='%'+hy.A.toFixed(1);
+  setTimeout(()=>{
+    document.getElementById('hyBH').style.width=hy.H+'%';
+    document.getElementById('hyBD').style.width=hy.X+'%';
+    document.getElementById('hyBA').style.width=hy.A+'%';
+  },150);
+}
+
+function renderHiddenOdds(d, oH, oD, oA){
+  if(!oH||!oD||!oA){ document.getElementById('noOddsWarn').style.display='block'; document.getElementById('oddsContent').style.display='none'; return; }
+  document.getElementById('noOddsWarn').style.display='none';
+  document.getElementById('oddsContent').style.display='block';
+  const hP=d.home_win_prob/100, dP=d.draw_prob/100, aP=d.away_win_prob/100;
+  const margin=((1/oH+1/oD+1/oA)-1)*100;
+  const items=[
+    {name:d.home.name+' Kazanır', prob:hP, odd:oH},
+    {name:'Beraberlik', prob:dP, odd:oD},
+    {name:d.away.name+' Kazanır', prob:aP, odd:oA}
+  ];
+
+  // Header row
+  const rows=document.getElementById('ocRows');
+  rows.innerHTML=`<div class="oc-row oc-head">
+    <div class="oc-hl">SEÇENEĞİ</div>
+    <div class="oc-hl">GERÇEK %</div>
+    <div class="oc-hl">ADİL ORAN</div>
+    <div class="oc-hl">KASA ORANI</div>
+    <div class="oc-hl">DURUM</div>
+  </div>`+items.map(it=>{
+    const edge=(it.prob-1/it.odd)*100;
+    const fair=(1/it.prob).toFixed(2);
+    const ecls=edge>3?'pos':edge<-3?'neg':'neu';
+    const sign=edge>0?'+':'';
+    const tagCls=edge>3?'value':edge<-5?'cakal':'fair';
+    const tagTxt=edge>3?'VALUE BET':edge<-5?'KASA KAZIKLIYOR':'DENGELİ';
+    return `<div class="oc-row">
+      <div class="oc-name">${it.name}</div>
+      <div class="oc-num">%${(it.prob*100).toFixed(1)}</div>
+      <div class="oc-num oc-fair">${fair}</div>
+      <div class="oc-num oc-kasa">${it.odd}</div>
+      <div>
+        <div class="oc-edge ${ecls}">${sign}${edge.toFixed(1)}%</div>
+        <div class="oc-tag ${tagCls}" style="margin-top:3px">${tagTxt}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Margin
+  const mcv=document.getElementById('mcVal');
+  mcv.textContent='%'+margin.toFixed(2);
+  mcv.className='mc-val '+(margin>20?'high':margin>12?'mid':'ok');
+
+  // Sim
+  const sg=document.getElementById('simGrid');
+  sg.innerHTML=items.map(it=>{
+    const fair=1/it.prob;
+    const kasaR=it.odd*100;
+    const fairR=fair*100;
+    const diff=kasaR-fairR;
+    const dcls=diff<0?'gain':'loss';
+    return `<div class="sim-item">
+      <div class="sim-name">${it.name}</div>
+      <div class="sim-row"><span>Yatırdın</span><span>100₺</span></div>
+      <div class="sim-row"><span>Adil oranla alırdın</span><span>${fairR.toFixed(2)}₺</span></div>
+      <div class="sim-row"><span>Kasadan alıyorsun</span><span>${kasaR.toFixed(2)}₺</span></div>
+      <div class="sim-row sim-final"><span>Fark</span><span class="${dcls}">${diff>0?'+':''}${diff.toFixed(2)}₺</span></div>
+    </div>`;
+  }).join('');
+
+  // Insight
+  const insight=d.hidden_insight||`Kasanın toplam marjı <strong>%${margin.toFixed(2)}</strong>. En büyük marj genellikle favori takımın oranına uygulanır. Az oynanan egzotik seçenekler bazen adil orandan yüksek olabilir — bu value bet fırsatıdır.`;
+  document.getElementById('hiddenInsight').innerHTML=`<p>${insight}</p>`;
+}
+
+function renderValueAlert(d, oH, oD, oA){
+  if(!oH||!oD||!oA) return;
+  const hP=d.home_win_prob/100, dP=d.draw_prob/100, aP=d.away_win_prob/100;
+  const items=[
+    {name:d.home.name+' Kazanır', vs:(hP/(1/oH))},
+    {name:'Beraberlik', vs:(dP/(1/oD))},
+    {name:d.away.name+' Kazanır', vs:(aP/(1/oA))}
+  ].sort((a,b)=>b.vs-a.vs);
+  const best=items[0];
+  document.getElementById('valueAlertDiv').style.display='block';
+  document.getElementById('valueItems').innerHTML=items.map(it=>{
+    const cls=it.vs>1.2?'great':it.vs>1.0?'good':'poor';
+    const star=it.vs>1.2?'🔥':it.vs>1.0?'✅':'❌';
+    return `<div class="va-item"><div class="va-name">${star} ${it.name}</div><div class="va-score ${cls}">Value: ${it.vs.toFixed(2)}x</div></div>`;
+  }).join('');
+
+  if(best.vs>1.0){
+    document.getElementById('topPickDiv').style.display='flex';
+    document.getElementById('topPickText').textContent=best.name.toUpperCase()+' — VALUE: '+best.vs.toFixed(2)+'x';
+        document.getElementById('topPickSub').textContent = 'Kasa adil oranın ' + best.vs.toFixed(2) + 'x değerinde ödüyor. Uzun vadede matematiksel avantaj. ⚠️ Tek kupon garantisi değildir.';
+  }
+}
+
+function renderVerdicts(d){
+  const vd=document.getElementById('verdictDiv');
+  const cls=d.verdict_type||'neu';
+  vd.className='verdict '+cls;
+  document.getElementById('vText').className='v-text '+cls;
+  document.getElementById('vText').textContent=d.verdict||'ANALİZ TAMAMLANDI';
+  const hP=d.home_win_prob||45,dP=d.draw_prob||27,aP=d.away_win_prob||28;
+  document.getElementById('vSub').textContent = d.home.name + ' %' + hP.toFixed(0) + ' · Beraberlik %' + dP.toFixed(0) + ' · ' + d.away.name + ' %' + aP.toFixed(0) + ' · Veri: ' + (d.data_quality==='high'?'Yüksek kalite':d.data_quality==='medium'?'Orta kalite':'Düşük/Tahmini');
+}
+
+// ==================== MAIN RENDER ====================
+function renderAll(d, oH, oD, oA){
+  document.getElementById('rTitle').textContent=`${d.home.name.toUpperCase()} — ${d.away.name.toUpperCase()}`;
+  const q=d.data_quality==='high'?'🟢 Yüksek':d.data_quality==='medium'?'🟡 Orta':'🔴 Düşük';
+  document.getElementById('rMeta').innerHTML = (d.league||'') + ' · ' + (d.season||'') + '<br>' + q + ' veri · ' + new Date().toLocaleString('tr-TR');
+
+  renderTeam('h', d.home);
+  renderTeam('a', d.away);
+  renderProb(d);
+  renderPsych(d);
+  renderScore(d);
+  renderHiddenOdds(d, oH, oD, oA);
+  renderValueAlert(d, oH, oD, oA);
+  renderVerdicts(d);
+
+  // AI body
+  const txt=d.analysis||'Analiz mevcut değil.';
+  document.getElementById('aiBody').innerHTML=txt.split('\n').filter(function(l){return l.trim();}).map(function(l){return '<p>'+l.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')+'</p>';}).join('');
+  if(d.key_factors&&d.key_factors.length){
+    const kf=document.createElement('div');
+    kf.style.cssText='margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border)';
+    kf.innerHTML='<div style="font-family:\'JetBrains Mono\',monospace;font-size:.58rem;color:var(--muted);letter-spacing:3px;margin-bottom:.6rem">// KRİTİK FAKTÖRLER</div>'+
+      d.key_factors.map(f=>`<div style="display:flex;gap:.4rem;margin-bottom:.35rem;font-size:.8rem;color:var(--muted2)"><span style="color:var(--g);flex-shrink:0">▸</span>${f}</div>`).join('');
+    document.getElementById('aiBody').appendChild(kf);
+  }
+
+  // Show
+  document.getElementById('progressDiv').classList.remove('active');
+  document.getElementById('resultsDiv').classList.add('active');
+  document.getElementById('analyzeBtn').disabled=false;
+  document.getElementById('resultsDiv').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ==================== ANALYSIS ====================
+async function runAnalysis(){
+  const home=document.getElementById('home').value.trim();
+  const away=document.getElementById('away').value.trim();
+  if(!home||!away){ alert('Lütfen her iki takımı da girin.'); return; }
+
+  const league=document.getElementById('league').value.trim();
+  const matchTime=document.getElementById('matchTime').value.trim();
+  const oH=parseFloat(document.getElementById('oH').value)||0;
+  const oD=parseFloat(document.getElementById('oD').value)||0;
+  const oA=parseFloat(document.getElementById('oA').value)||0;
+  const extra=document.getElementById('extra').value.trim();
+
+  document.getElementById('analyzeBtn').disabled=true;
+  document.getElementById('resultsDiv').classList.remove('active');
+  document.getElementById('progressDiv').classList.add('active');
+  [0,1,2,3,4,5].forEach(i=>setStep(i,'wait'));
+  for(let i=0;i<4;i++){ setStep(i,'active'); await delay(300+i*100); }
+
+  const margin3 = oH&&oD&&oA ? (((1/oH)+(1/oD)+(1/oA))-1)*100 : 0;
+  const oddsNote=oH&&oD&&oA?`\nBAHİS ORANLARI: 1=${oH} X=${oD} 2=${oA}\nKasa marjı: %${margin3.toFixed(2)}`:'';
+
+  const prompt=`Sen profesyonel bir futbol analisti ve bahis istatistikçisisin. Web araması yaparak aşağıdaki maç için kapsamlı gerçek veri topla.
+
+MAÇ: ${home} vs ${away}${league?' ('+league+')':''}${matchTime?' Saat: '+matchTime:''}
+${extra?'EK BİLGİ: '+extra:''}${oddsNote}
+
+ÖNEMLİ ANALİZ FAKTÖRLERİ:
+1. Psikoloji: Son maç sonuçları, Avrupa yorgunluğu, teknik direktör baskısı, derbi psikolojisi, motivasyon
+2. Teknik heyet: Antrenörün geçmişi, taktik esnekliği, büyük maç performansı
+3. Sakatlık/ceza: Kilit oyuncular yok mu?
+4. Şike riski: Lig güvenilirliği, motivasyon çakışması, hakem geçmişi
+5. Kasa çakallığı: Hangi seçenek şişirilmiş, hangisinde value var?
+
+SADECE JSON döndür:
+{
+  "home": {"name":"tam ad","wins":s,"draws":s,"losses":s,"played":s,"points":s,"rank":s,"goals_for":s,"goals_against":s,"form":["W","D","L","W","W"],"notes":"sakatlık/özel"},
+  "away": {"name":"tam ad","wins":s,"draws":s,"losses":s,"played":s,"points":s,"rank":s,"goals_for":s,"goals_against":s,"form":["L","W","D","W","L"],"notes":"sakatlık/özel"},
+  "league":"lig","season":"2025-26",
+  "home_win_prob":yüzde,"draw_prob":yüzde,"away_win_prob":yüzde,
+  "home_xg":sayı,"away_xg":sayı,
+  "home_psych":{"Son form":s,"Motivasyon":s,"Teknik dir.":s,"Yorgunluk":s,"Derbi psikolojisi":s},
+  "home_psych_score":1-10,
+  "away_psych":{"Son form":s,"Motivasyon":s,"Teknik dir.":s,"Yorgunluk":s,"Derbi psikolojisi":s},
+  "away_psych_score":1-10,
+  "comparison_factors":[{"label":"Form","home":70,"away":60},{"label":"Kadro Kalitesi","home":80,"away":75},{"label":"Teknik Heyet","home":65,"away":85},{"label":"Motivasyon","home":70,"away":80},{"label":"Ev/Dep Avantajı","home":75,"away":45}],
+  "sike_risk":{"lig_risk":"LOW/MED/HIGH","lig_label":"Temiz/Şüpheli/Riskli","motivation_conflict":false,"betting_anomaly":false,"referee_risk":false,"referee_label":"Normal","overall":"LOW","risk_pct":2},
+  "fair_odds_home":sayı,"fair_odds_draw":sayı,"fair_odds_away":sayı,
+  "hidden_insight":"Kasa hangi seçeneği şişirmiş, hangisinde value var - Türkçe 2-3 cümle",
+  "analysis":"Kapsamlı Türkçe analiz. Psikoloji, teknik heyet, sakatlık, form, şike riski, value bet dahil. 5-6 paragraf. Bahis oynamayı teşvik etme.",
+  "key_factors":["faktör1","faktör2","faktör3","faktör4"],
+  "verdict":"BÜYÜK HARFLE KISA KARAR",
+  "verdict_type":"pos/neu/neg",
+  "data_quality":"high/medium/low"
+}`;
+
+  try{
+    const content=[];
+    if(imgB64){ content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:imgB64}}); content.push({type:'text',text:'Bu görüntüdeki kupon/maç bilgilerini analiz et ve aşağıdaki verilerle birleştir.'}); }
+    content.push({type:'text',text:prompt});
+
+    setStep(4,'active');
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',max_tokens:2500,
+        tools:[{type:'web_search_20250305',name:'web_search'}],
+        messages:[{role:'user',content}]
+      })
+    });
+    const data=await res.json();
+    const txt=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+    let parsed=null;
+    try{ const m=txt.replace(/```json|```/g,'').trim().match(/\{[\s\S]*\}/); if(m) parsed=JSON.parse(m[0]); }catch(e){}
+
+    setStep(3,'done');setStep(4,'done');setStep(5,'active');
+    await delay(300);setStep(5,'done');
+
+    if(parsed) renderAll(parsed, oH>1?oH:0, oD>1?oD:0, oA>1?oA:0);
+    else renderFallback(home,away,txt);
+
+  }catch(e){
+    [0,1,2,3,4,5].forEach(i=>setStep(i,'wait'));
+    document.getElementById('progressDiv').classList.remove('active');
+    document.getElementById('analyzeBtn').disabled=false;
+    alert('Hata: '+e.message);
+  }
+}
+
+function renderFallback(home,away,txt){
+  const d={
+    home:{name:home,wins:0,draws:0,losses:0,form:[],notes:''},
+    away:{name:away,wins:0,draws:0,losses:0,form:[],notes:''},
+    home_win_prob:40,draw_prob:30,away_win_prob:30,
+    home_psych:{},away_psych:{},
+    sike_risk:{lig_label:'Bilinmiyor',overall:'LOW',risk_pct:5},
+    comparison_factors:[],
+    analysis:txt,key_factors:[],
+    verdict:'ANALİZ TAMAMLANDI',verdict_type:'neu',data_quality:'low'
+  };
+  renderAll(d,0,0,0);
+}
+
+function resetAll(){
+  document.getElementById('resultsDiv').classList.remove('active');
+  document.getElementById('progressDiv').classList.remove('active');
+  document.getElementById('analyzeBtn').disabled=false;
+  removeImg();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
